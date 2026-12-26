@@ -206,6 +206,8 @@ class RapidOCR:
         ori_h, ori_w = ori_img.shape[:2]
 
         if det_res.boxes is not None:
+            # The boxes are mapped back below, so vis() needs the original image
+            det_res.img = ori_img
             det_res.boxes = map_boxes_to_original(
                 det_res.boxes, op_record, ori_h, ori_w
             )

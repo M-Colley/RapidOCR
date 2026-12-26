@@ -3,6 +3,8 @@
 # @Contact: liekkaskono@163.com
 from pathlib import Path
 
+import cv2
+import numpy as np
 import pytest
 from PIL import Image, ImageDraw, ImageOps
 
@@ -26,6 +28,23 @@ def test_vis_only_det(engine):
     result = engine(img_path, use_det=True, use_cls=False, use_rec=False)
     vis_img = result.vis()
     assert vis_img.shape[2] == 3
+
+
+# (60, 1200) is padded and (2400, 3000) is resized before detection
+@pytest.mark.parametrize(
+    "shape, origin, font_scale, thickness",
+    [((60, 1200), (400, 45), 1.2, 2), ((2400, 3000), (900, 1200), 6, 12)],
+)
+def test_vis_only_det_uses_original_image(engine, shape, origin, font_scale, thickness):
+    img = np.full((*shape, 3), 255, np.uint8)
+    cv2.putText(img, "Hello RapidOCR", origin, 0, font_scale, (0, 0, 0), thickness)
+    original = img.copy()
+
+    result = engine(img, use_det=True, use_cls=False, use_rec=False)
+    vis_img = result.vis()
+
+    assert vis_img.shape == original.shape
+    np.testing.assert_array_equal(img, original)
 
 
 def test_vis_only_rec(engine):

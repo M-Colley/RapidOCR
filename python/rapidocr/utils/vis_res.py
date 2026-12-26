@@ -127,7 +127,8 @@ class VisRes:
         dt_boxes: np.ndarray,
         scores: Optional[List[float]] = None,
     ) -> np.ndarray:
-        img = self.load_img(img_content)
+        # cv2 draws in place and an array input is returned as it is
+        img = self.load_img(img_content).copy()
         if scores is None:
             scores = [1.0] * len(dt_boxes)
 
